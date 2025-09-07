@@ -1,0 +1,343 @@
+{
+  "name": "My workflow 55700",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const moment = require('moment-timezone');\nconst TIMEZONE = \"Asia/Kolkata\";\n\nconst items = [$('Webhook').all()[0].json.body];\n\nconst rows = items.map(item => ({\n  json: {\n    \"Article\": item.article?.title || \"\",\n    \"Link\": item.article?.link || \"\",\n    \"Excerpt\": item.article?.excerpt || \"\",\n    \"Content\": item.article?.content || \"\",\n    \"Source\": item.feed?.name || \"\",\n    \"Publish Date\": item.article?.publishedAt \n      ? moment.tz(item.article.publishedAt, TIMEZONE).format(\"DD-MM-YYYY h:mm A\") \n      : \"\",\n  }\n}));\n\nreturn rows;\n"
+      },
+      "id": "61c59c4d-bc43-438f-916b-4dc6d0739636",
+      "name": "Insert Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "2412c63d-19f8-46ec-990f-99fac6a13717",
+        "options": {}
+      },
+      "id": "86737307-c13f-4b73-93a6-224cb2ae2719",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        340,
+        220
+      ],
+      "webhookId": "2412c63d-19f8-46ec-990f-99fac6a13717"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').all()[0].json.GOOGLE.sheet_link }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $('Config').all()[0].json.GOOGLE.sheet_name }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Article",
+              "displayName": "Article",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Excerpt",
+              "displayName": "Excerpt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Content",
+              "displayName": "Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Publish Date",
+              "displayName": "Publish Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "13064929-7922-4235-96f1-967afded24b9",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.3,
+      "position": [
+        880,
+        220
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FS9PZvIpvO3ZiDOt",
+          "name": "Google Sheets account 4"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const moment = require('moment-timezone');\nconst TIMEZONE = \"Asia/Kolkata\";\n\nconst items = [$(\"Webhook\").all()[0].json.body];\n\nconst rows = items.map(item => {\n  const articleTitle = item.article?.title || \"New Article\";\n  const articleExcerpt = item.article?.excerpt || \"No excerpt available\";\n  const articleLink = item.article?.link || \"#\";\n  const sourceName = item.feed?.name || \"Unknown Source\";\n  const publishDate = item.article?.publishedAt \n    ? moment.tz(item.article.publishedAt, TIMEZONE).format(\"DD-MM-YYYY h:mm A\") \n    : \"Unknown Date\";\n\n  const slackBlocks = [\n    {\n      type: \"header\",\n      text: {\n        type: \"plain_text\",\n        text: articleTitle,\n        emoji: true\n      }\n    },\n    {\n      type: \"section\",\n      text: {\n        type: \"mrkdwn\",\n        text: `*Excerpt*\\n${articleExcerpt}`\n      }\n    },\n    {\n      type: \"section\",\n      text: {\n        type: \"mrkdwn\",\n        text: `*Source*: ${sourceName}\\n*Published*: ${publishDate}`\n      }\n    },\n    {\n      type: \"section\",\n      text: {\n        type: \"mrkdwn\",\n        text: `<${articleLink}|Read Full Article>`\n      }\n    },\n    {\n      type: \"divider\"\n    },\n    {\n      type: \"context\",\n      elements: [\n        {\n          type: \"mrkdwn\",\n          text: \"Sent via n8n automation\"\n        }\n      ]\n    }\n  ];\n\n  return {\n    json: {\n      blocks: slackBlocks\n    }\n  };\n});\n\nreturn rows;"
+      },
+      "id": "aef0a22a-3cab-47fc-8a1a-ad16736c7efc",
+      "name": "Slack Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "monu.rethinkingweb",
+          "mode": "username"
+        },
+        "messageType": "block",
+        "blocksUi": "={{ JSON.stringify($json) }}",
+        "text": "New Article Published",
+        "otherOptions": {}
+      },
+      "id": "e920d64a-332b-4adb-94e5-d91b44019410",
+      "name": "Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        220
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "EmQO5lsuOymLLNWu",
+          "name": "Slack account 4"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "### generate slack auth token with user and channel read and write permissions"
+      },
+      "id": "0371dcbe-5b2a-4196-92bf-afd905d1714b",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1240,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### use client id and secret generated from console google",
+        "width": 207.27508765425898
+      },
+      "id": "e2670e39-8260-416b-b692-b5df7162f45e",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const config = {\n  GOOGLE: {\n    client_id: \"*********.apps.googleusercontent.com\", // client id\n    client_secret: \"GOCSPX-**************\", // client secret\n    sheet_link: \"https://docs.google.com/spreadsheets/d/1pl-KHBRYxMF63A_KlBNX34MWJFH5dxcHLj_OC1353jA/edit?usp=sharing\", // target sheet link\n    sheet_name: \"Sheet1\" // sheet default sheet 1, change with the actual sheet name\n  },\n  SLACK: {\n    receiver_username: 'monu.rethinkingweb' // receivers slack username\n  }\n};\n\nreturn config;"
+      },
+      "id": "5b531050-efdd-4122-bf43-248561f0f769",
+      "name": "Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        220
+      ]
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "internalwf-dev.zuper.co",
+            "x-forwarded-for": "103.251.217.158, 103.251.217.158",
+            "content-length": "917",
+            "accept": "application/json, text/plain, */*",
+            "accept-encoding": "gzip, br",
+            "user-agent": "RSS-aggregator",
+            "cf-ray": "97b74e921d3847d7-BOM",
+            "content-type": "application/json",
+            "cdn-loop": "cloudflare; loops=1",
+            "cf-connecting-ip": "103.251.217.158",
+            "cf-ipcountry": "IN",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "x-forwarded-proto": "https"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "new_article",
+            "timestamp": "2025-09-07T15:40:50.761Z",
+            "article": {
+              "title": "'He doesn't follow trends': How celebrities described Armani over the years",
+              "link": "https://www.bbc.com/news/videos/c5y85eyvlm0o?at_medium=RSS&at_campaign=rss",
+              "excerpt": "The Italian fashion designer and billionaire brand owner Giorgio Armani has died at the age of 91.",
+              "content": "The Italian fashion designer and billionaire brand owner Giorgio Armani has died at the age of 91.",
+              "publishedAt": "2025-09-04T15:31:16.000Z",
+              "source": "68bda379c48489a815c680d9",
+              "sourceName": "BBC World",
+              "category": "general",
+              "_id": "68bda7825a2e146af47e6a3a",
+              "createdAt": "2025-09-07T15:40:50.757Z",
+              "updatedAt": "2025-09-07T15:40:50.757Z",
+              "__v": 0
+            },
+            "feed": {
+              "_id": "68bda379c48489a815c680d9",
+              "name": "BBC World",
+              "url": "http://feeds.bbci.co.uk/news/world/rss.xml",
+              "category": "general",
+              "type": "rss",
+              "__v": 0
+            },
+            "metadata": {
+              "source": "rss-aggregator",
+              "version": "1.0"
+            }
+          },
+          "webhookUrl": "https://internalwf-dev.zuper.co/webhook/2412c63d-19f8-46ec-990f-99fac6a13717",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Payload": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Slack Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Payload": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Insert Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Calcutta",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "54f5f1ba-76ee-452e-96fe-abfdcb849477",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6145e2f95387c30df4118d663c4b79fc953e0eb04df65c84f585f872c04c3233"
+  },
+  "id": "gvTo7hEYWI2JFo83",
+  "tags": []
+}

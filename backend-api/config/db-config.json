@@ -1,0 +1,52 @@
+{
+  "development": {
+    "username": "root",
+    "password": "",
+    "database": "jamaat_live",
+    "host": "127.0.0.1",
+    "dialect": "mysql",
+    "timezone": "+05:30",
+    "dialectOptions": {
+      "multipleStatements": true,
+      "decimalNumbers": true,
+      "supportBigNumbers": true
+    }
+  },
+  "localhost": {
+    "username": "root",
+    "password": "",
+    "database": "jamaat_live",
+    "host": "127.0.0.1",
+    "dialect": "mysql",
+    "timezone": "+05:30",
+    "dialectOptions": {
+      "multipleStatements": true,
+      "decimalNumbers": true,
+      "supportBigNumbers": true
+    }
+  },
+  "test": {
+    "username": "root",
+    "password": null,
+    "database": "database_test",
+    "host": "127.0.0.1",
+    "dialect": "mysql",
+    "timezone": "+05:30",
+    "dialectOptions": {
+      "decimalNumbers": true,
+      "supportBigNumbers": true
+    }
+  },
+  "production": {
+    "username": "root",
+    "password": null,
+    "database": "database_production",
+    "host": "127.0.0.1",
+    "dialect": "mysql",
+    "timezone": "+05:30",
+    "dialectOptions": {
+      "decimalNumbers": true,
+      "supportBigNumbers": true
+    }
+  }
+}
