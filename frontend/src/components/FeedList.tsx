@@ -3,6 +3,8 @@ import { List, Button } from "antd";
 import { useApi } from "@/hooks/useApi";
 import { useRESTMutation } from "@/hooks/useRESTMutation";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import axiosInstance from "@/services/axios-instance";
+import { successToast } from "@/utils/toast";
 type ActionType = "delete" | "fetch" | null;
 
 export default function FeedList({
@@ -12,6 +14,7 @@ export default function FeedList({
   feeds: any[];
   onChanged: () => void;
 }) {
+  const [fetching, setFetching] = useState(false);
   const [actionContext, setActionContext] = useState<{
     feed: any;
     action: ActionType;
@@ -22,13 +25,21 @@ export default function FeedList({
     useApi("deleteFeed", { id: actionContext.feed?._id })
   );
 
-  const { isPending: isFetchPending, mutate: fetchFeedArticles } =
-    useRESTMutation(
-      ["fetch-feed-articles", actionContext.feed?._id],
-      useApi("fetchFeedArticles", { id: actionContext.feed?._id })
-    );
+  // const { isPending: isFetchPending, mutate: fetchFeedArticles } =
+  //   useRESTMutation(
+  //     ["fetch-feed-articles", actionContext.feed?._id],
+  //     useApi("fetchFeedArticles", { id: actionContext.feed?._id })
+  //   );
 
-  const isActionInProgress = isDeletePending || isFetchPending;
+  const fetchFeed = async (feedId: string) => {
+    setFetching(true);
+    await axiosInstance.post(useApi("fetchFeedArticles", { id: feedId }).url);
+    successToast("Articles fetched successfully.");
+    setActionContext({ feed: null, action: null });
+    setFetching(false);
+  };
+
+  const isActionInProgress = isDeletePending || fetching;
 
   return (
     <>
@@ -40,18 +51,10 @@ export default function FeedList({
               <Button
                 key="fetch"
                 disabled={isActionInProgress}
-                loading={isFetchPending && actionContext.feed?._id === f._id}
+                loading={fetching && actionContext.feed?._id === f._id}
                 onClick={() => {
                   setActionContext({ feed: f, action: "fetch" });
-                  fetchFeedArticles(undefined, {
-                    onSuccess: () => {
-                      onChanged();
-                      setActionContext({ feed: null, action: null });
-                    },
-                    onError: () => {
-                      setActionContext({ feed: null, action: null });
-                    },
-                  });
+                  fetchFeed(f._id);
                 }}
               >
                 Fetch

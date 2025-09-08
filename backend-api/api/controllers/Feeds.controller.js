@@ -67,7 +67,7 @@ class FeedsController {
 
       return res.status(200).send({
         success: true,
-        data: "Feeds fetched successfully"
+        message: "Articles fetched successfully"
       });
     } catch (error) {
       log(error)
